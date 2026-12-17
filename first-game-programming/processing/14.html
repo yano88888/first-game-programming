@@ -1,0 +1,34 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14章　3D空間で弾を撃つ</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第14章　3D空間で弾を撃つ</h1><div class="lead">自機から発射した弾を複数管理する。</div></div></header><main><p class="muted">Processing コース / 第14章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>自機から発射した弾を複数管理する。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>2D編の弾は1発だけでした。今回は弾が発射されるたびに座標のまとまりを作り、リストに入れます。各弾のZを減らし、奥へ移動させます。画面の奥まで行った弾は不要なので削除します。自機を動かしても、すでに撃った弾のXは変わりません。</p><div class="flow"><b>Spaceを押す</b><span>→</span><b>自機の位置から新しい弾を作る</b><span>→</span><b>全弾を移動 → 不要な弾を削除</b></div><h2>2. 実行して結果を確認する</h2><p><a href="Lesson14/Lesson14.pde" download>PDEファイルをダウンロード</a>。単体で保存した場合も、同名フォルダに入れてください。教材一式の <code>processing/Lesson14/Lesson14.pde</code> をProcessingで開いて、▶を押します。フォルダ名とファイル名を変更しないでください。保存して再実行するたびに初期状態から始まります。</p><div class="callout"><strong>成功の目印：</strong>Spaceで弾が奥へ飛ぶ。左右へ動かして別々の位置から撃てる。</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">float playerX = 400;
+ArrayList&lt;PVector&gt; bullets = new ArrayList&lt;PVector&gt;();
+void setup() {
+  size(800, 500, P3D);
+}
+void draw() {
+  background(10, 18, 30);
+  lights();
+  if (keyPressed &amp;&amp; keyCode == LEFT) playerX -= 5;
+  if (keyPressed &amp;&amp; keyCode == RIGHT) playerX += 5;
+  playerX = constrain(playerX, 80, 720);
+  noStroke();
+  pushMatrix();
+  translate(playerX, 300, 0);
+  fill(90, 190, 240);
+  box(50, 25, 65);
+  popMatrix();
+  for (int i = bullets.size() - 1; i &gt;= 0; i--) {
+    PVector b = bullets.get(i);
+    b.z -= 12;
+    if (b.z &lt; -1000) {
+      bullets.remove(i);
+    } else {
+      pushMatrix();
+      translate(b.x, b.y, b.z);
+      fill(140, 245, 255);
+      box(5, 5, 25);
+      popMatrix();
+    }
+  }
+}
+void keyPressed() {
+  if (key == &#x27; &#x27;) bullets.add(new PVector(playerX, 300, -35));
+}</code></pre><h2>4. 命令とデータの意味</h2><p><code>PVector</code> はx,y,zの数値をまとめる型です。<code>ArrayList&lt;PVector&gt;</code> はその型のリストを作ります。<code>new PVector(playerX, 300, -35)</code> で新しい座標を作り、<code>add()</code> で追加します。<code>get(i)</code> で取り出し、<code>remove(i)</code> で削除します。<code>i--</code> はiを1減らす命令です。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>1回目の射撃</td><td>リストに弾Aを追加</td></tr><tr><td>2回目の射撃</td><td>リストに弾Bを追加</td></tr><tr><td>更新</td><td>AとBのZをそれぞれ減らす</td></tr><tr><td>奥へ行った弾</td><td>リストから削除</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>弾が進む速度を速くする。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>b.z -= 16;</p></details></section><nav><a href="13.html">← 前の章</a><a href="../javascript/14.html">同じ章のJavaScript版</a><a href="15.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>

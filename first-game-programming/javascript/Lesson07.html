@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>アニメーション</title>
+  <style>
+    body { font: 18px system-ui, sans-serif; background: #eef3f7; color: #192e42; padding: 20px; }
+    canvas { display: block; max-width: 100%; height: auto; background: #142537; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>アニメーション</h1>
+  <canvas id="game" width="640" height="400"></canvas>
+  <script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+let x = 30;
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  x += 3;
+  if (x > canvas.width + 30) x = -30;
+  ctx.fillStyle = "#67c5ee";
+  ctx.beginPath();
+  ctx.arc(x, 200, 30, 0, Math.PI * 2);
+  ctx.fill();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

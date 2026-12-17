@@ -1,0 +1,52 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12章　3D座標と回転</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第12章　3D座標と回転</h1><div class="lead">3Dの箱を回転させ、奥行きを理解する。</div></div></header><main><p class="muted">JavaScript コース / 第12章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>3Dの箱を回転させ、奥行きを理解する。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>3Dの形は同じでも位置や回転を変更すると見え方が変わります。Xは左右、Zは奥行きです。Yの正方向は描画方式で異なります。角度を時間に応じて増やすと回転します。ゲームでは機体の姿勢を変えるためにも使います。</p><div class="flow"><b>角度または時刻を取得</b><span>→</span><b>位置・回転を更新</b><span>→</span><b>描画 → 次のフレーム</b></div><h2>2. 実行して結果を確認する</h2><p>まず <a class="btn" href="Lesson12.html" target="_blank" rel="noopener">サンプルをブラウザで実行</a>。インターネット接続とWebGL 2対応ブラウザが必要です。</p><p>コードを編集するときはエディターでHTMLファイルを開き、保存後にブラウザを再読み込みします。</p><div class="callout"><strong>成功の目印：</strong>箱が回転する。JS版では左右往復もする。</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;座標とアニメーション&lt;/title&gt;
+  &lt;style&gt;
+body { margin: 0; background: #08101d; color: white; font: 16px system-ui; overflow: hidden; }
+canvas { display: block; }
+#hud { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 12px; background: #09182cdd; border: 1px solid #42627d; white-space: pre-line; pointer-events: none; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;hud&quot;&gt;Three.js を読み込み中…&lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;
+import * as THREE from &quot;https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js&quot;;
+
+// 3Dの世界、カメラ、描画装置を作る
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08101d);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 150);
+camera.position.set(0, 0, 12);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const hud = document.getElementById(&quot;hud&quot;);
+
+// ウィンドウの大きさが変わった場合に対応する
+window.addEventListener(&quot;resize&quot;, function () {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+// 形と色を組み合わせて立方体を作る
+const geometry = new THREE.BoxGeometry(2, 2, 2);
+const material = new THREE.MeshNormalMaterial();
+const cube = new THREE.Mesh(geometry, material);
+scene.add(cube);
+scene.add(new THREE.AxesHelper(5));
+hud.textContent = &quot;X：左右 / Y：上下 / Z：奥行き&quot;;
+
+function animate(time) {
+  cube.position.x = Math.sin(time / 1000) * 3;
+  cube.rotation.y = time / 1000;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre><h2>4. 命令とデータの意味</h2><p><code>cube.position.x</code> はcubeという物体のpositionの中にあるxです。<code>Math.sin()</code> は-1〜1の値を繰り返すので、3倍するとXが-3〜3の範囲で往復します。<code>time</code> はブラウザから渡されるミリ秒単位の時刻で、1000で割ると秒です。<code>AxesHelper</code> は座標軸の目印です。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>初期</td><td>角度=0</td></tr><tr><td>約1秒後</td><td>JS: 時刻/1000による値、Processing: 60フレームなら約0.6ラジアン</td></tr><tr><td>次の描画</td><td>変化した姿勢が表示</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>回転を速くしてみる。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>cube.rotation.y = time / 500;</p></details></section><nav><a href="11.html">← 前の章</a><a href="../processing/12.html">同じ章のProcessing版</a><a href="13.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>

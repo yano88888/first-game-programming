@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第0章　開発環境と実行方法</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第0章　開発環境と実行方法</h1><div class="lead">初めてコードを書く前に、ファイルの作り方と実行方法を覚えます。</div></div></header><main><h2>準備するもの</h2><p>Windowsを想定します。Chrome、Edgeなどのブラウザとメモ帳があれば第10章まで進められます。第11章以降はThree.jsをインターネットから読み込むのでネット接続とWebGL 2対応が必要です。VS Codeなどは任意です。</p><h2>最初のファイルを自分で作る</h2><ol><li>付属サンプルを使う場合は、GitHubの「Code → Download ZIP」などで教材一式を取得し、ZIPを展開します。</li><li>作業用フォルダを作り、メモ帳を開きます。</li><li>下の全文を入力します。半角の英数字と記号を使います。</li><li>名前を付けて保存で <code>hello.html</code> と指定し、ファイルの種類を「すべてのファイル」、文字コードをUTF-8にします。</li><li>ファイルをダブルクリックしてブラウザで開きます。変更したら保存し、ブラウザでCtrl+Rを押します。</li></ol><pre><code>&lt;!doctype html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;はじめてのページ&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;p id="result"&gt;まだ実行していません&lt;/p&gt;
+  &lt;script&gt;
+    document.getElementById("result").textContent = "こんにちは";
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><h2>HTMLとJavaScriptの役割</h2><p>HTMLはページの構造を書き、CSSは見た目を調整し、JavaScriptは動作を書きます。&lt;head&gt;はページの設定、&lt;body&gt;は見える内容、&lt;script&gt;はJavaScriptを書く範囲です。開始タグと終了タグの間がその要素の中身です。この例では最初にpタグを用意し、その後でscriptの命令が文字を変更します。</p><h2>うまく動かないとき</h2><p>ファイル名が hello.html.txt になっていないか確認します。エクスプローラーの表示から拡張子を表示してください。ブラウザでF12 → Consoleを開き、赤いエラーの最初の行を読みます。引用符や括弧が閉じているか、名前が一致しているか、保存したかを確認します。</p><p class="callout">コメントは人間のためのメモです。// の後から行末までは実行されません。コード内の大文字小文字は区別されます。最初は一文字ずつ照合してエラーに慣れましょう。</p><nav><a href="../index.html">← 目次</a><a href="01.html">第1章へ →</a></nav></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章　アニメーション</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第7章　アニメーション</h1><div class="lead">座標を書き換え続けて円を動かす。</div></div></header><main><p class="muted">Processing コース / 第7章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>座標を書き換え続けて円を動かす。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>絵そのものが勝手に動くのではありません。位置を少しずつ更新し、前の絵を消して描き直すことで動いて見えます。1回の描画をフレームと呼びます。ここでは理解しやすいよう1フレーム3ピクセルで動かします。実際の時間による速度制御は3D編で扱います。</p><div class="flow"><b>古い絵を消す</b><span>→</span><b>xを更新</b><span>→</span><b>新しい位置に描く → 次のフレーム</b></div><h2>2. 実行して結果を確認する</h2><p><a href="Lesson07/Lesson07.pde" download>PDEファイルをダウンロード</a>。単体で保存した場合も、同名フォルダに入れてください。教材一式の <code>processing/Lesson07/Lesson07.pde</code> をProcessingで開いて、▶を押します。フォルダ名とファイル名を変更しないでください。保存して再実行するたびに初期状態から始まります。</p><div class="callout"><strong>成功の目印：</strong>円が右へ進み、画面外へ出ると左から現れる。</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">float x = 30;
+void setup() {
+  size(640, 400);
+  frameRate(60);
+}
+void draw() {
+  background(20, 37, 55);
+  x += 3;
+  if (x &gt; width + 30) x = -30;
+  noStroke();
+  fill(103, 197, 238);
+  circle(x, 200, 60);
+}</code></pre><h2>4. 命令とデータの意味</h2><p><code>draw()</code> はProcessingが繰り返し呼ぶ関数です。<code>setup()</code> の外の変数は次のdrawでも値を保持します。<code>frameRate(60)</code> は毎秒60回の描画を目標にします。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>初期値</td><td>x=30</td></tr><tr><td>1回目</td><td>x=33</td></tr><tr><td>2回目</td><td>x=36</td></tr><tr><td>右端を超えた時</td><td>x=-30へ戻る</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>移動量を3から6に変える。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>x += 6;</p></details></section><nav><a href="06.html">← 前の章</a><a href="../javascript/07.html">同じ章のJavaScript版</a><a href="08.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>
