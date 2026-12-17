@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12章　3D座標と回転</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第12章　3D座標と回転</h1><div class="lead">3Dの箱を回転させ、奥行きを理解する。</div></div></header><main><p class="muted">Processing コース / 第12章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>3Dの箱を回転させ、奥行きを理解する。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>3Dの形は同じでも位置や回転を変更すると見え方が変わります。Xは左右、Zは奥行きです。Yの正方向は描画方式で異なります。角度を時間に応じて増やすと回転します。ゲームでは機体の姿勢を変えるためにも使います。</p><div class="flow"><b>角度または時刻を取得</b><span>→</span><b>位置・回転を更新</b><span>→</span><b>描画 → 次のフレーム</b></div><h2>2. 実行して結果を確認する</h2><p><a href="Lesson12/Lesson12.pde" download>PDEファイルをダウンロード</a>。単体で保存した場合も、同名フォルダに入れてください。教材一式の <code>processing/Lesson12/Lesson12.pde</code> をProcessingで開いて、▶を押します。フォルダ名とファイル名を変更しないでください。保存して再実行するたびに初期状態から始まります。</p><div class="callout"><strong>成功の目印：</strong>箱が回転する。JS版では左右往復もする。</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">// 第1段階：3Dの立方体を回す
+float angle = 0;
+
+void setup() {
+  size(800, 500, P3D);
+}
+
+void draw() {
+  background(15, 25, 40);
+  lights();
+  translate(width / 2, height / 2, 0);
+  rotateX(angle);
+  rotateY(angle);
+  noStroke();
+  fill(90, 180, 240);
+  box(130);
+  angle += 0.01f;
+}
+</code></pre><h2>4. 命令とデータの意味</h2><p><code>angle</code> は角度を保持します。<code>angle += 0.01f</code> で次のフレームの角度を準備します。<code>translate</code> の後に回転させるので中央を基準に立方体が回転します。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>初期</td><td>角度=0</td></tr><tr><td>約1秒後</td><td>JS: 時刻/1000による値、Processing: 60フレームなら約0.6ラジアン</td></tr><tr><td>次の描画</td><td>変化した姿勢が表示</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>回転を速くしてみる。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>angle += 0.03f;</p></details></section><nav><a href="11.html">← 前の章</a><a href="../javascript/12.html">同じ章のJavaScript版</a><a href="13.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>

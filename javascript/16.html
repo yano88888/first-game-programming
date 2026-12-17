@@ -1,0 +1,165 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16章　複数の弾と敵・3Dシューティング</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第16章　複数の弾と敵・3Dシューティング</h1><div class="lead">弾を複数管理し、敵との距離を調べる。</div></div></header><main><p class="muted">JavaScript コース / 第16章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>弾を複数管理し、敵との距離を調べる。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>1発の弾では同時に撃てる数が限られていました。弾ごとに独立した位置を持ち、リストに追加・削除すれば連射できます。弾はZを減らして奥に進み、敵はZを増やして手前に進みます。リストから削除する時は後ろから調べると、削除で番号が詰まっても未処理の弾を飛ばしません。</p><div class="flow"><b>射撃で弾を追加</b><span>→</span><b>全弾と敵の座標を更新</b><span>→</span><b>命中判定 → 削除・得点</b></div><h2>2. 実行して結果を確認する</h2><p>まず <a class="btn" href="Lesson16.html" target="_blank" rel="noopener">サンプルをブラウザで実行</a>。インターネット接続とWebGL 2対応ブラウザが必要です。</p><p>コードを編集するときはエディターでHTMLファイルを開き、保存後にブラウザを再読み込みします。</p><div class="callout"><strong>成功の目印：</strong>Spaceで弾を撃ち、赤い敵を倒すと得点が増える。</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;弾と敵の当たり判定&lt;/title&gt;
+  &lt;style&gt;
+body { margin: 0; background: #08101d; color: white; font: 16px system-ui; overflow: hidden; }
+canvas { display: block; }
+#hud { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 12px; background: #09182cdd; border: 1px solid #42627d; white-space: pre-line; pointer-events: none; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;hud&quot;&gt;Three.js を読み込み中…&lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;
+import * as THREE from &quot;https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js&quot;;
+
+// 3Dの世界、カメラ、描画装置を作る
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08101d);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 150);
+camera.position.set(0, 6, 16);
+camera.lookAt(0, 0, -12);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const hud = document.getElementById(&quot;hud&quot;);
+
+// ウィンドウの大きさが変わった場合に対応する
+window.addEventListener(&quot;resize&quot;, function () {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+// 自機を作る（最初はシンプルな形で十分）
+const player = new THREE.Mesh(
+  new THREE.ConeGeometry(0.65, 1.8, 4),
+  new THREE.MeshNormalMaterial()
+);
+player.rotation.x = -Math.PI / 2;
+player.position.set(0, 0, 2);
+scene.add(player);
+
+const grid = new THREE.GridHelper(100, 50, 0x376b91, 0x18374e);
+grid.position.set(0, -1.6, -25);
+scene.add(grid);
+// キーが押されているかを記録する
+const keys = {};
+window.addEventListener(&quot;keydown&quot;, function (event) {
+  keys[event.code] = true;
+  if (event.code === &quot;Space&quot; || event.code.startsWith(&quot;Arrow&quot;)) {
+    event.preventDefault();
+  }
+});
+window.addEventListener(&quot;keyup&quot;, function (event) {
+  keys[event.code] = false;
+});
+window.addEventListener(&quot;blur&quot;, function () {
+  for (const code in keys) keys[code] = false;
+});
+
+function movePlayer(dt) {
+  if (keys.ArrowLeft || keys.KeyA) player.position.x -= 10 * dt;
+  if (keys.ArrowRight || keys.KeyD) player.position.x += 10 * dt;
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -7, 7);
+}
+// 弾を何個でも管理するために配列を使う
+const bullets = [];
+const bulletGeometry = new THREE.BoxGeometry(0.18, 0.18, 0.8);
+const bulletMaterial = new THREE.MeshBasicMaterial({ color: 0x66eeff });
+let cooldown = 0;
+
+function shoot() {
+  const bullet = new THREE.Mesh(bulletGeometry, bulletMaterial);
+  bullet.position.copy(player.position);
+  bullet.position.z -= 1;
+  scene.add(bullet);
+  bullets.push(bullet);
+}
+
+function updateBullets(dt) {
+  cooldown -= dt;
+  if (keys.Space &amp;&amp; cooldown &lt;= 0) {
+    shoot();
+    cooldown = 0.2;
+  }
+  for (let i = bullets.length - 1; i &gt;= 0; i--) {
+    const bullet = bullets[i];
+    bullet.position.z -= 30 * dt;
+    if (bullet.position.z &lt; -60) {
+      scene.remove(bullet);
+      bullets.splice(i, 1);
+    }
+  }
+}
+// 敵を入れておく配列と出現タイマー
+const enemies = [];
+const enemyGeometry = new THREE.OctahedronGeometry(0.8);
+const enemyMaterial = new THREE.MeshBasicMaterial({ color: 0xff5972 });
+let spawnTimer = 0;
+
+function spawnEnemy() {
+  const enemy = new THREE.Mesh(enemyGeometry, enemyMaterial);
+  const x = Math.random() * 14 - 7;
+  enemy.position.set(x, 0, -45);
+  scene.add(enemy);
+  enemies.push(enemy);
+}
+
+function updateEnemies(dt) {
+  spawnTimer += dt;
+  if (spawnTimer &gt;= 1) {
+    spawnEnemy();
+    spawnTimer = 0;
+  }
+  for (let i = enemies.length - 1; i &gt;= 0; i--) {
+    const enemy = enemies[i];
+    enemy.position.z += 9 * dt;
+    enemy.rotation.y += dt;
+    if (enemy.position.z &gt; 9) {
+      scene.remove(enemy);
+      enemies.splice(i, 1);
+    }
+  }
+}
+// 弾と敵の距離を調べる
+let score = 0;
+function checkHits() {
+  for (let i = bullets.length - 1; i &gt;= 0; i--) {
+    for (let j = enemies.length - 1; j &gt;= 0; j--) {
+      const bullet = bullets[i];
+      const enemy = enemies[j];
+      const distance = bullet.position.distanceTo(enemy.position);
+      if (distance &lt; 1.1) {
+        scene.remove(bullet);
+        scene.remove(enemy);
+        bullets.splice(i, 1);
+        enemies.splice(j, 1);
+        score += 100;
+        hud.textContent = &quot;SCORE: &quot; + score + &quot; / SPACE: FIRE&quot;;
+        break;
+      }
+    }
+  }
+}
+
+hud.textContent = &quot;SCORE: 0 / ← → / A D：移動　SPACE：射撃&quot;;
+
+// 1フレーム前から経過した秒数を計算する
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  movePlayer(dt);
+  updateBullets(dt);
+  updateEnemies(dt);
+  checkHits();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre><h2>4. 命令とデータの意味</h2><p><code>bullets</code> と <code>enemies</code> はMeshを保存する配列です。<code>shoot()</code> が位置をcopyして新しい弾を追加し、<code>push()</code> が配列に入れます。<code>cooldown</code> は連射間隔。<code>spawnEnemy()</code> が敵を生成します。二重forで全ての弾と敵を組み合わせ、<code>distanceTo()</code> で3D距離を調べます。命中時は <code>scene.remove()</code> で表示を消し、<code>splice(i, 1)</code> で配列から1個削除します。<code>break</code> でその弾の判定を終了します。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>弾追加</td><td>弾Aの位置をリストに入れる</td></tr><tr><td>次のフレーム</td><td>JS: z -= 30 × dt、Processing: z -= 12</td></tr><tr><td>命中</td><td>弾を削除、敵を削除または再配置、得点+100</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>得点を200点に変更。弾の移動速度も変えて比較する。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>score += 200; と弾速度30を40に変更。</p></details></section><nav><a href="15.html">← 前の章</a><a href="../processing/16.html">同じ章のProcessing版</a><a href="17.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>

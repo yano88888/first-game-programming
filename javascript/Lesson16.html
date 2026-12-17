@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>弾と敵の当たり判定</title>
+  <style>
+body { margin: 0; background: #08101d; color: white; font: 16px system-ui; overflow: hidden; }
+canvas { display: block; }
+#hud { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 12px; background: #09182cdd; border: 1px solid #42627d; white-space: pre-line; pointer-events: none; }
+  </style>
+</head>
+<body>
+<div id="hud">Three.js を読み込み中…</div>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+// 3Dの世界、カメラ、描画装置を作る
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08101d);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 150);
+camera.position.set(0, 6, 16);
+camera.lookAt(0, 0, -12);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const hud = document.getElementById("hud");
+
+// ウィンドウの大きさが変わった場合に対応する
+window.addEventListener("resize", function () {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+// 自機を作る（最初はシンプルな形で十分）
+const player = new THREE.Mesh(
+  new THREE.ConeGeometry(0.65, 1.8, 4),
+  new THREE.MeshNormalMaterial()
+);
+player.rotation.x = -Math.PI / 2;
+player.position.set(0, 0, 2);
+scene.add(player);
+
+const grid = new THREE.GridHelper(100, 50, 0x376b91, 0x18374e);
+grid.position.set(0, -1.6, -25);
+scene.add(grid);
+// キーが押されているかを記録する
+const keys = {};
+window.addEventListener("keydown", function (event) {
+  keys[event.code] = true;
+  if (event.code === "Space" || event.code.startsWith("Arrow")) {
+    event.preventDefault();
+  }
+});
+window.addEventListener("keyup", function (event) {
+  keys[event.code] = false;
+});
+window.addEventListener("blur", function () {
+  for (const code in keys) keys[code] = false;
+});
+
+function movePlayer(dt) {
+  if (keys.ArrowLeft || keys.KeyA) player.position.x -= 10 * dt;
+  if (keys.ArrowRight || keys.KeyD) player.position.x += 10 * dt;
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -7, 7);
+}
+// 弾を何個でも管理するために配列を使う
+const bullets = [];
+const bulletGeometry = new THREE.BoxGeometry(0.18, 0.18, 0.8);
+const bulletMaterial = new THREE.MeshBasicMaterial({ color: 0x66eeff });
+let cooldown = 0;
+
+function shoot() {
+  const bullet = new THREE.Mesh(bulletGeometry, bulletMaterial);
+  bullet.position.copy(player.position);
+  bullet.position.z -= 1;
+  scene.add(bullet);
+  bullets.push(bullet);
+}
+
+function updateBullets(dt) {
+  cooldown -= dt;
+  if (keys.Space && cooldown <= 0) {
+    shoot();
+    cooldown = 0.2;
+  }
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const bullet = bullets[i];
+    bullet.position.z -= 30 * dt;
+    if (bullet.position.z < -60) {
+      scene.remove(bullet);
+      bullets.splice(i, 1);
+    }
+  }
+}
+// 敵を入れておく配列と出現タイマー
+const enemies = [];
+const enemyGeometry = new THREE.OctahedronGeometry(0.8);
+const enemyMaterial = new THREE.MeshBasicMaterial({ color: 0xff5972 });
+let spawnTimer = 0;
+
+function spawnEnemy() {
+  const enemy = new THREE.Mesh(enemyGeometry, enemyMaterial);
+  const x = Math.random() * 14 - 7;
+  enemy.position.set(x, 0, -45);
+  scene.add(enemy);
+  enemies.push(enemy);
+}
+
+function updateEnemies(dt) {
+  spawnTimer += dt;
+  if (spawnTimer >= 1) {
+    spawnEnemy();
+    spawnTimer = 0;
+  }
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const enemy = enemies[i];
+    enemy.position.z += 9 * dt;
+    enemy.rotation.y += dt;
+    if (enemy.position.z > 9) {
+      scene.remove(enemy);
+      enemies.splice(i, 1);
+    }
+  }
+}
+// 弾と敵の距離を調べる
+let score = 0;
+function checkHits() {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const bullet = bullets[i];
+      const enemy = enemies[j];
+      const distance = bullet.position.distanceTo(enemy.position);
+      if (distance < 1.1) {
+        scene.remove(bullet);
+        scene.remove(enemy);
+        bullets.splice(i, 1);
+        enemies.splice(j, 1);
+        score += 100;
+        hud.textContent = "SCORE: " + score + " / SPACE: FIRE";
+        break;
+      }
+    }
+  }
+}
+
+hud.textContent = "SCORE: 0 / ← → / A D：移動　SPACE：射撃";
+
+// 1フレーム前から経過した秒数を計算する
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  movePlayer(dt);
+  updateBullets(dt);
+  updateEnemies(dt);
+  checkHits();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

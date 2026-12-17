@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第2章　変数と計算</title><link rel="stylesheet" href="../style.css"></head><body><header><div><a class="navtop" href="../index.html">はじめてのゲームプログラミング / 目次</a><h1>第2章　変数と計算</h1><div class="lead">得点を記憶して増やす。</div></div></header><main><p class="muted">JavaScript コース / 第2章（第0〜17章・全18章）</p><section><h2 style="margin-top:0">この章のゴール</h2><p>得点を記憶して増やす。</p><p class="callout">先に結果を予想してから実行しましょう。すべて暗記する必要はありません。</p></section><h2>1. 理屈を理解する</h2><p>変数は値を名前で扱うための仕組みです。右側を計算してから左側の変数に保存します。数学の等式と異なり、score = score + 100 は今の値に100を足して置き換える命令です。文字列と数値は別の種類です。</p><div class="flow"><b>scoreに0を保存</b><span>→</span><b>100を足して保存</b><span>→</span><b>結果を表示</b></div><h2>2. 実行して結果を確認する</h2><p>まず <a class="btn" href="Lesson02.html" target="_blank" rel="noopener">サンプルをブラウザで実行</a>。この章はインターネットなしでも動きます。</p><p>コードを編集するときはエディターでHTMLファイルを開き、保存後にブラウザを再読み込みします。</p><div class="callout"><strong>成功の目印：</strong>SCORE: 200</div><h2>3. 全文コードを読む</h2><p>以下はこの章で動かすファイルの全体です。途中だけ貼り替える必要はありません。</p><button data-copy>全文コピー</button><pre><code id="source">&lt;!doctype html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;変数と計算&lt;/title&gt;
+  &lt;style&gt;
+    body { font: 18px system-ui, sans-serif; background: #eef3f7; color: #192e42; padding: 20px; }
+    canvas { display: block; max-width: 100%; height: auto; background: #142537; }
+    pre { white-space: pre-wrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;変数と計算&lt;/h1&gt;
+  &lt;pre id=&quot;result&quot;&gt;&lt;/pre&gt;
+  &lt;script&gt;
+let score = 0;
+score = score + 100;
+score = score + 100;
+document.getElementById(&quot;result&quot;).textContent = &quot;SCORE: &quot; + score;
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre><h2>4. 命令とデータの意味</h2><p><code>let</code> は後で値を変更できる変数の宣言です。<code>const</code> は変数への再代入ができない宣言です（配列やオブジェクトの中身まで固定するわけではありません）。<code>+</code> は数値同士なら加算、文字列が関わる場合は文字列の結合になります。</p><h3>変数の中身を追う</h3><table><thead><tr><th>タイミング</th><th>値・処理</th></tr></thead><tbody><tr><td>宣言直後</td><td>score = 0</td></tr><tr><td>1回目</td><td>score = 100</td></tr><tr><td>2回目</td><td>score = 200</td></tr></tbody></table><h2>5. 自分で変更する</h2><section><p>最初の得点を50に変更して、結果を予想する。</p><p>予想 → 編集 → 保存 → 実行 → 結果の順に確認してください。</p><details><summary>解答・確認ポイント</summary><p>let score = 50; → 250</p></details></section><nav><a href="01.html">← 前の章</a><a href="../processing/02.html">同じ章のProcessing版</a><a href="03.html">次へ →</a></nav><script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{let s=document.getElementById("source").textContent;try{await navigator.clipboard.writeText(s);b.textContent="コピーしました"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("source"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="選択しました。Ctrl+Cでコピー"}}));</script></main><footer>はじめてのゲームプログラミング｜JavaScript / Processing（Javaモード）</footer></body></html>
